@@ -1,4 +1,6 @@
+using System.Collections;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,6 +14,7 @@ using Dalamud.Utility.Timing;
 
 using Lumina;
 using Lumina.Data;
+using Lumina.Data.Files.Excel;
 using Lumina.Excel;
 
 using Newtonsoft.Json;
@@ -75,6 +78,9 @@ internal sealed class DataManager : IInternalDisposableService, IDataManager
 
                     return;
                 }
+
+                if (this.Language == ClientLanguage.Korean)
+                    FallBackToKoreanSheets(this.Excel);
 
                 Log.Information("Lumina is ready: {0}", this.GameData.DataPath);
 
@@ -186,6 +192,30 @@ internal sealed class DataManager : IInternalDisposableService, IDataManager
         this.luminaCancellationTokenSource.Cancel();
         this.GameData.Dispose();
         this.rsvResolver.Dispose();
+    }
+
+    /// <summary>
+    /// Makes sheets that only exist in Korean return their Korean data for every requested language.
+    /// </summary>
+    /// <param name="excel">The module to modify.</param>
+    private static void FallBackToKoreanSheets(ExcelModule excel)
+    {
+        // Lumina resolves a language that a sheet does not have to the entry for Language.None, which throws unless the
+        // sheet is language-neutral. Plugins can call Lumina directly, so this has to be changed in Lumina's own cache.
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var sheetCache = typeof(ExcelModule).GetProperty("DefinedSheetCache", flags)!;
+        var sheetDataType = sheetCache.PropertyType.GenericTypeArguments[1];
+        var headerFile = sheetDataType.GetProperty("HeaderFile", flags)!;
+        var languageCache = sheetDataType.GetProperty("LanguageCache", flags)!;
+
+        foreach (var sheetData in ((IDictionary)sheetCache.GetValue(excel)!).Values)
+        {
+            if (((ExcelHeaderFile)headerFile.GetValue(sheetData)!).Languages is not [Lumina.Data.Language.Korean])
+                continue;
+
+            var sheets = (Lazy<RawExcelSheet>?[])languageCache.GetValue(sheetData)!;
+            sheets[(int)Lumina.Data.Language.None] = sheets[(int)Lumina.Data.Language.Korean];
+        }
     }
 
     private class LauncherTroubleshootingInfo
