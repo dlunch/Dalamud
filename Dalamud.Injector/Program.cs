@@ -407,6 +407,10 @@ namespace Dalamud.Injector
             {
                 clientLanguage = ClientLanguage.French;
             }
+            else if (languageStr[0..(len = Math.Min(languageStr.Length, (key = "korean").Length))] == key[0..len])
+            {
+                clientLanguage = ClientLanguage.Korean;
+            }
             else if (int.TryParse(languageStr, out var languageInt) && Enum.IsDefined((ClientLanguage)languageInt))
             {
                 clientLanguage = (ClientLanguage)languageInt;
@@ -547,7 +551,7 @@ namespace Dalamud.Injector
             Console.WriteLine("Specifying dalamud start info: [--dalamud-working-directory=path] [--dalamud-configuration-path=path]");
             Console.WriteLine("                               [--dalamud-plugin-directory=path] [--dalamud-platform=win32|linux|macOS]");
             Console.WriteLine("                               [--dalamud-asset-directory=path] [--dalamud-delay-initialize=0(ms)]");
-            Console.WriteLine("                               [--dalamud-client-language=0-3|j(apanese)|e(nglish)|d|g(erman)|f(rench)]");
+            Console.WriteLine("                               [--dalamud-client-language=0-3|5|j(apanese)|e(nglish)|d|g(erman)|f(rench)|k(orean)]");
 
             Console.WriteLine("Verbose logging:\t[-v]");
             Console.WriteLine("Show Console:\t[--console] [--crash-handler-console]");

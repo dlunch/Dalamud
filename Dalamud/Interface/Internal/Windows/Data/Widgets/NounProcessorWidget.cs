@@ -75,7 +75,7 @@ internal class NounProcessorWidget : IDataWindowWidget
     {
         this.languages = Enum.GetValues<ClientLanguage>();
         this.languageNames = Enum.GetNames<ClientLanguage>();
-        this.selectedLanguageIndex = (int)Service<ClientState>.Get().ClientLanguage;
+        this.selectedLanguageIndex = Array.IndexOf(this.languages, Service<ClientState>.Get().ClientLanguage);
 
         this.Ready = true;
     }
