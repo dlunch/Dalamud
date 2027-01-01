@@ -576,7 +576,8 @@ internal sealed partial class FontAtlasFactory
                 langTag = "zh-hans";
                 fontNo = 2;
             }
-            else if (dalamudConfiguration.EffectiveLanguage == "ko" || ime?.EncounteredHangul is true)
+            else if (dalamudConfiguration.EffectiveLanguage == "ko" || ime?.EncounteredHangul is true
+                     || Service<Dalamud>.Get().StartInfo.Language == Common.ClientLanguage.Korean)
             {
                 langTag = "ko-kr";
                 fontNo = 3;
