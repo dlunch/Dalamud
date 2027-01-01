@@ -8,6 +8,7 @@ jobs:
   check:
     name: Check ${{ matrix.submodule.name }}
     runs-on: ubuntu-latest
+    if: github.repository == 'goatcorp/Dalamud'
     strategy:
       fail-fast: false
       matrix:
