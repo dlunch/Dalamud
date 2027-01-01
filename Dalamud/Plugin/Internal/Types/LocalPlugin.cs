@@ -683,6 +683,11 @@ internal class LocalPlugin : IAsyncDisposable
         // will need to put this behind some kind of feature flag somewhere.
         config.SharedAssemblies.Add((typeof(Lumina.GameData).Assembly.GetName(), true));
         config.SharedAssemblies.Add((typeof(Lumina.Excel.Sheets.Addon).Assembly.GetName(), true));
+
+        // Pin ClientStructs, as a copy bundled with a plugin has signatures and offsets for the global client, which
+        // corrupt memory on the Korean client. Its public API exposes types from InteropGenerator.Runtime.
+        config.SharedAssemblies.Add((typeof(FFXIVClientStructs.Interop.Generated.Addresses).Assembly.GetName(), false));
+        config.SharedAssemblies.Add((typeof(InteropGenerator.Runtime.Resolver).Assembly.GetName(), false));
     }
 
     private void EnsureLoader()

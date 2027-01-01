@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 
+using Dalamud.Logging.Internal;
 using Dalamud.Plugin.Internal.Loader.LibraryModel;
 
 namespace Dalamud.Plugin.Internal.Loader;
@@ -19,6 +20,8 @@ namespace Dalamud.Plugin.Internal.Loader;
 [DebuggerDisplay("'{Name}' ({_mainAssemblyPath})")]
 internal class ManagedLoadContext : AssemblyLoadContext
 {
+    private static readonly ModuleLog Log = ModuleLog.Create<ManagedLoadContext>();
+
     private readonly string basePath;
     private readonly string mainAssemblyPath;
     private readonly IReadOnlyDictionary<string, ManagedLibrary> managedAssemblies;
@@ -134,6 +137,9 @@ internal class ManagedLoadContext : AssemblyLoadContext
                 var defaultAssembly = this.defaultLoadContext.LoadFromAssemblyName(assemblyName);
                 if (defaultAssembly != null)
                 {
+                    if (File.Exists(Path.Combine(this.basePath, assemblyName.Name + ".dll")))
+                        Log.Warning("{Plugin} bundles {Assembly}, using Dalamud's copy instead", this.Name, assemblyName.Name);
+
                     // Older versions used to return null here such that returned assembly would be resolved from the default ALC.
                     // However, with the addition of custom default ALCs, the Default ALC may not be the user's chosen ALC when
                     // this context was built. As such, we simply return the Assembly from the user's chosen default load context.
